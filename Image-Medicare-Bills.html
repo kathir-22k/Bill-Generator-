@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16301f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Image Medicare Systems</title>
+<style>
+:root{
+  --dark:#16301f; --mid:#1f4a36; --bg:#eef2ec; --pill:#d9e7dd; --quote:#f4e6cf; --quoteText:#9a6a1c;
+  --text:#1b3a2a; --muted:#7c8b82; --line:#e7ece8;
+  --blue:#1a4a7a; --bluebg:#e8eef4;
+  --r:16px; --rs:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
+button{font-family:inherit;}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;display:flex;flex-direction:column;}
+.view{display:none;flex:1;padding-bottom:96px;}
+.view.active{display:block;}
+.view.full{padding-bottom:0;}
+
+/* ===== Home header ===== */
+.home-header{padding:22px 18px 4px;display:flex;justify-content:space-between;align-items:flex-start;}
+.greeting .hi{font-size:13px;color:var(--muted);}
+.greeting .email{font-size:17px;font-weight:800;margin-top:3px;word-break:break-all;}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:.5px;flex-shrink:0;margin-left:12px;}
+
+/* ===== Revenue card ===== */
+.revenue-card{background:linear-gradient(160deg,var(--mid),var(--dark));color:#fff;margin:14px 16px;border-radius:var(--r);padding:20px 18px 18px;}
+.revenue-card .label{font-size:13px;opacity:.85;}
+.revenue-card .amount{font-size:34px;font-weight:800;margin:6px 0 14px;letter-spacing:-.5px;}
+.pill-row{display:flex;gap:8px;}
+.pill{background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:700;}
+
+/* ===== Action cards ===== */
+.actions-row{display:flex;gap:12px;margin:14px 16px;}
+.action-card{flex:1;border:none;border-radius:var(--r);padding:22px 12px;text-align:center;font-weight:800;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.action-card.primary{background:var(--dark);color:#fff;}
+.action-card.secondary{background:#fff;color:var(--dark);box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.action-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.action-card.primary .action-icon{background:rgba(255,255,255,.18);}
+.action-card.secondary .action-icon{border:2px solid var(--dark);}
+
+/* ===== Section head ===== */
+.section-head{display:flex;justify-content:space-between;align-items:baseline;margin:18px 16px 8px;}
+.section-head h2{font-size:18px;font-weight:800;}
+.section-head a{font-size:13px;font-weight:700;color:var(--mid);background:none;border:none;cursor:pointer;}
+
+/* ===== Bill list row ===== */
+.bill-row{background:#fff;border-radius:var(--rs);margin:8px 16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;box-shadow:0 1px 6px rgba(0,0,0,.05);cursor:pointer;}
+.bill-row .no{font-size:12px;font-weight:800;color:var(--mid);}
+.bill-row .name{font-size:16px;font-weight:800;margin-top:2px;}
+.bill-row .date{font-size:12px;color:var(--muted);margin-top:5px;}
+.bill-row .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--pill);color:var(--mid);letter-spacing:.3px;}
+.badge.quote{background:var(--quote);color:var(--quoteText);}
+.bill-row .amt{font-size:17px;font-weight:800;}
+
+.empty{margin:24px 16px;text-align:center;color:var(--muted);font-size:13px;padding:34px 14px;background:#fff;border-radius:var(--r);line-height:1.6;}
+
+/* ===== FAB ===== */
+.fab{position:fixed;bottom:88px;right:16px;background:var(--dark);color:#fff;border:none;border-radius:99px;padding:14px 22px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(22,48,32,.35);z-index:40;cursor:pointer;}
+.fab.hidden{display:none;}
+
+/* ===== Bottom nav ===== */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:flex;padding:9px 0 max(9px,env(safe-area-inset-bottom));z-index:50;}
+.bottom-nav.hidden{display:none;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 0;}
+.nav-btn .icon{font-size:19px;line-height:1;}
+.nav-btn.active{color:var(--dark);}
+
+/* ===== App bar (sub-views) ===== */
+.app-bar{position:sticky;top:0;z-index:30;background:var(--dark);color:#fff;padding:14px 14px;display:flex;align-items:center;gap:10px;}
+.app-bar h1{font-size:16px;font-weight:800;flex:1;}
+.app-bar button{background:none;border:none;color:#fff;cursor:pointer;}
+.app-bar .back{font-size:22px;padding:0 4px;line-height:1;}
+.app-bar .txt-btn{font-size:13px;font-weight:700;padding:6px 4px;}
+
+/* ===== Search ===== */
+.search-wrap{padding:14px 16px 4px;}
+.search-input{width:100%;border:none;background:#fff;border-radius:99px;padding:11px 16px;font-size:14px;box-shadow:0 1px 6px rgba(0,0,0,.05);outline:none;color:var(--text);}
+
+/* ===== Catalog ===== */
+.cat-item{background:#fff;margin:6px 16px;border-radius:var(--rs);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 6px rgba(0,0,0,.04);font-size:13.5px;font-weight:700;gap:10px;}
+.cat-item span{flex:1;}
+.cat-item button{background:var(--pill);color:var(--mid);border:none;border-radius:50%;width:30px;height:30px;font-size:17px;font-weight:800;cursor:pointer;flex-shrink:0;}
+
+/* ===== Settings ===== */
+.settings-block{background:#fff;margin:14px 16px;border-radius:var(--r);padding:4px 16px;}
+.settings-block h3{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:14px 0 6px;}
+.settings-row{padding:11px 0;border-top:1px solid var(--line);}
+.settings-block h3 + .settings-row{border-top:none;}
+.settings-row label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.settings-row input,.settings-row textarea{width:100%;border:none;outline:none;font-size:14px;font-family:inherit;color:var(--text);background:transparent;}
+.settings-row textarea{resize:vertical;min-height:48px;}
+.danger-btn{display:block;width:calc(100% - 32px);margin:18px 16px 8px;background:#fde8e8;color:#c0392b;border:none;padding:13px;border-radius:var(--rs);font-weight:800;font-size:14px;cursor:pointer;}
+.save-bar{position:sticky;bottom:0;background:var(--bg);padding:10px 16px calc(14px + env(safe-area-inset-bottom));}
+.save-bar button{display:block;width:100%;background:var(--dark);color:#fff;border:none;padding:14px;border-radius:var(--rs);font-weight:800;font-size:15px;cursor:pointer;}
+
+/* ===== BILL DOCUMENT (blue letterhead theme) ===== */
+.bill-wrap{padding:14px;background:var(--bluebg);}
+.bill-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.1);overflow:hidden;}
+.bill-header{padding:14px 14px 12px;border-bottom:3px solid var(--blue);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.company-name{font-size:18px;font-weight:900;color:var(--blue);letter-spacing:.5px;text-transform:uppercase;font-style:italic;}
+.company-address{font-size:10px;color:#444;line-height:1.7;margin-top:3px;}
+.logo-box{border:2px solid var(--blue);border-radius:50%;padding:6px 10px;text-align:center;color:var(--blue);font-weight:800;font-size:9px;line-height:1.5;min-width:72px;flex-shrink:0;}
+.logo-box span{display:block;font-size:10px;font-style:italic;}
+
+.bill-meta{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;}
+.bill-date-lbl{font-size:12px;font-weight:600;color:#333;}
+.bill-type-select{font-size:15px;font-weight:700;font-family:inherit;text-align:center;text-decoration:underline;border:none;outline:none;background:transparent;cursor:pointer;color:#000;-webkit-appearance:none;appearance:none;padding:0 18px 0 0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23555'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;}
+.bill-type-static{font-size:15px;font-weight:700;text-decoration:underline;}
+
+.bill-to{padding:10px 14px;border-bottom:1px solid #eee;}
+.bill-to label{font-size:11px;font-weight:700;color:var(--blue);display:block;margin-bottom:4px;}
+.to-input{width:100%;border:none;border-bottom:1px dashed #aaa;outline:none;font-size:13px;font-family:inherit;color:#222;background:transparent;padding:3px 0;margin-bottom:6px;}
+.to-input:focus{border-bottom-color:var(--blue);background:#f0f6ff;border-radius:3px;}
+.to-static{font-size:13px;color:#222;padding:3px 0;margin-bottom:2px;}
+.to-static.place{color:#666;font-size:12px;}
+
+.items-section{padding:10px 14px;}
+.items-header,.item-row{display:grid;grid-template-columns:34px 1fr 50px 60px 64px 26px;gap:4px;}
+.items-header{font-size:10px;font-weight:700;color:#555;text-align:center;padding:5px 0;border-bottom:2px solid var(--blue);margin-bottom:4px;}
+.items-header .col-part{text-align:left;}
+.item-row{align-items:center;padding:5px 0;border-bottom:1px solid #eee;}
+.item-row .sno{font-size:11px;font-weight:700;color:#888;text-align:center;}
+.item-row input[type="text"]{width:100%;border:none;border-bottom:1px dashed #ccc;outline:none;font-size:12px;font-family:inherit;color:#222;background:transparent;padding:2px 0;}
+.item-row input[type="number"]{width:100%;border:1px solid #ddd;border-radius:5px;outline:none;font-size:12px;font-family:inherit;color:#222;background:#fafafa;padding:4px 3px;text-align:center;}
+.item-row input:focus{background:#fffbe6;border-color:var(--blue);}
+.item-row .row-amt{font-size:12px;font-weight:700;color:var(--blue);text-align:center;}
+.item-row .del-btn{background:none;border:none;color:#e74c3c;font-size:16px;cursor:pointer;padding:0;text-align:center;line-height:1;}
+.item-row.ro{padding:6px 0;}
+.item-row.ro .pname{font-size:12px;color:#222;text-align:left;}
+.item-row.ro .num{font-size:12px;color:#222;text-align:center;}
+.add-item-btn{display:block;width:100%;text-align:center;background:none;border:1px dashed #b9c8da;color:var(--blue);font-weight:700;font-size:13px;padding:9px;border-radius:8px;margin-top:6px;cursor:pointer;}
+
+.particulars-expanded{position:fixed!important;top:0;left:0;right:0;z-index:1000;width:100%!important;font-size:20px!important;padding:16px 14px!important;border:none!important;border-bottom:3px solid var(--blue)!important;background:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:0 0 10px 10px;}
+.expand-overlay-bg{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:999;display:none;}
+.expand-overlay-bg.active{display:block;}
+.done-btn{position:fixed;top:0;right:0;z-index:1001;background:var(--blue);color:#fff;font-size:14px;font-weight:700;border:none;padding:16px 14px;border-radius:0 0 0 10px;display:none;}
+.done-btn.active{display:block;}
+
+.total-bar{display:flex;justify-content:space-between;align-items:center;background:var(--blue);color:#fff;padding:10px 14px;margin:8px 0 0;border-radius:8px;font-size:14px;font-weight:800;}
+.amount-words{font-size:11px;font-style:italic;font-weight:600;text-align:center;color:#555;padding:6px 14px 2px;}
+
+.info-section{padding:10px 14px;border-top:1px solid #eee;}
+.info-section .section-title{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:6px;}
+.info-row{display:flex;font-size:11.5px;line-height:1.9;}
+.info-row .lbl{font-weight:600;min-width:115px;color:#333;flex-shrink:0;}
+.info-row .val{color:#444;}
+
+.thanking{font-size:11px;font-style:italic;font-weight:600;text-align:center;padding:8px 0 0;}
+.bill-footer{padding:14px 14px 16px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #eee;}
+.sincerely{font-size:12px;color:#333;}
+.sincerely .nm{font-size:12px;font-weight:700;margin-bottom:2px;}
+.signature-block{text-align:center;font-size:11px;}
+.stamp-label{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:2px;}
+
+.bill-actions{display:flex;gap:10px;padding:14px;}
+.bill-actions button{flex:1;border:none;border-radius:var(--rs);padding:13px;font-weight:800;font-size:14px;cursor:pointer;}
+.bill-actions .bact-print{background:var(--blue);color:#fff;}
+.bill-actions .bact-edit{background:#fff;color:var(--blue);box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.bill-actions .bact-del{background:#fde8e8;color:#c0392b;flex:0 0 50px;}
+
+@media print{
+  body{background:#fff;}
+  .app-bar,.bottom-nav,.fab,.save-bar,.bill-actions{display:none!important;}
+  .view{padding-bottom:0!important;}
+  .bill-wrap{padding:0;background:#fff;}
+  .bill-card{margin:0;border-radius:0;box-shadow:none;}
+  .item-row input,.to-input{border:none!important;background:transparent!important;}
+  .del-btn,.add-item-btn{display:none!important;}
+  .bill-type-select{background-image:none!important;}
+  .expand-overlay-bg,.done-btn{display:none!important;}
+  @page{size:A4;margin:10mm;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section class="view active" id="view-home">
+    <div class="home-header">
+      <div class="greeting">
+        <div class="hi">Welcome back</div>
+        <div class="email" id="home-email"></div>
+      </div>
+      <div class="avatar" id="home-avatar"></div>
+    </div>
+
+    <div class="revenue-card">
+      <div class="label">Revenue this month</div>
+      <div class="amount" id="home-revenue">₹0.00</div>
+      <div class="pill-row">
+        <div class="pill" id="home-bills-pill">0 Bills</div>
+        <div class="pill" id="home-quotes-pill">0 Quotes</div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="action-card primary" onclick="openNewBill()">
+        <div class="action-icon">＋</div>
+        New Bill
+      </button>
+      <button class="action-card secondary" onclick="goto('catalog')">
+        <div class="action-icon">▣</div>
+        Catalog
+      </button>
+    </div>
+
+    <div class="section-head">
+      <h2>Recent Bills</h2>
+      <button onclick="goto('bills')">View all</button>
+    </div>
+    <div id="home-recent"></div>
+  </section>
+
+  <!-- ============ BILLS LIST ============ -->
+  <section class="view" id="view-bills">
+    <div class="app-bar"><span style="width:22px"></span><h1>All Bills</h1><span style="width:22px"></span></div>
+    <div id="bills-list"></div>
+  </section>
+
+  <!-- ============ CATALOG ============ -->
+  <section class="view" id="view-catalog">
+    <div class="app-bar"><span style="width:22px"></span><h1>Catalog</h1><span style="width:22px"></span></div>
+    <div class="search-wrap"><input class="search-input" id="cat-search" placeholder="Search items…" oninput="renderCatalog()"></div>
+    <div id="catalog-list"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings">
+    <div class="app-bar"><span style="width:22px"></span><h1>Settings</h1><span style="width:22px"></span></div>
+
+    <div class="settings-block">
+      <h3>Account</h3>
+      <div class="settings-row"><label>Email shown on dashboard</label><input id="set-email"></div>
+    </div>
+
+    <div class="settings-block">
+      <h3>Letterhead</h3>
+      <div class="settings-row"><label>Company name</label><input id="set-company"></div>
+      <div class="settings-row"><label>Address</label><textarea id="set-address"></textarea></div>
+      <div class="settings-row"><label>Mobile</label><input id="set-mobile"></div>
+    </div>
+
+    <div class="settings-block">
+      <h3>Bank details</h3>
+      <div class="settings-row"><label>Account number</label><input id="set-bankacc"></div>
+      <div class="settings-row"><label>Bank name</label><input id="set-bankname"></div>
+      <div class="settings-row"><label>IFSC code</label><input id="set-ifsc"></div>
+      <div class="settings-row"><label>Branch</label><input id="set-branch"></div>
+    </div>
+
+    <div class="settings-block">
+      <h3>Terms &amp; conditions</h3>
+      <div class="settings-row"><label>Tax</label><input id="set-tax"></div>
+      <div class="settings-row"><label>Payment</label><input id="set-payment"></div>
+      <div class="settings-row"><label>Warranty</label><input id="set-warranty"></div>
+      <div class="settings-row"><label>Period of delivery</label><input id="set-delivery"></div>
+      <div class="settings-row"><label>Transport cost</label><input id="set-transport"></div>
+    </div>
+
+    <div class="settings-block">
+      <h3>Signature</h3>
+      <div class="settings-row"><label>Name</label><input id="set-signatory"></div>
+      <div class="settings-row"><label>Designation</label><input id="set-designation"></div>
+    </div>
+
+    <button class="danger-btn" onclick="clearAllBills()">Clear all bills</button>
+    <div style="height:6px"></div>
+    <div class="save-bar"><button onclick="saveSettings()">Save settings</button></div>
+  </section>
+
+  <!-- ============ NEW / EDIT BILL ============ -->
+  <section class="view full" id="view-newbill">
+    <div class="app-bar">
+      <button class="back" onclick="back()">←</button>
+      <h1 id="newbill-title">New Bill</h1>
+      <button class="txt-btn" onclick="clearItems()">Clear</button>
+    </div>
+    <div class="bill-wrap">
+      <div class="bill-card">
+        <div class="bill-header">
+          <div>
+            <div class="company-name" id="nb-company"></div>
+            <div class="company-address" id="nb-address"></div>
+          </div>
+          <div class="logo-box" id="nb-logo"></div>
+        </div>
+
+        <div class="bill-meta">
+          <div class="bill-date-lbl">Date : <span id="nb-date"></span></div>
+          <select class="bill-type-select" id="nb-type">
+            <option value="CASH BILL">CASH BILL</option>
+            <option value="QUOTATION">QUOTATION</option>
+          </select>
+        </div>
+
+        <div class="bill-to">
+          <label>TO</label>
+          <input class="to-input" id="nb-toname" placeholder="Customer / Organisation name">
+          <input class="to-input" id="nb-toplace" placeholder="Place">
+        </div>
+
+        <div class="items-section">
+          <div class="items-header">
+            <div>S.No</div><div class="col-part">PARTICULARS</div><div>QTY</div><div>RATE</div><div>AMT</div><div></div>
+          </div>
+          <div id="nb-items"></div>
+          <button class="add-item-btn" onclick="nbAddRow()">＋ Add item</button>
+          <div class="total-bar"><span>TOTAL</span><span id="nb-total">0</span></div>
+          <div class="amount-words" id="nb-words">Zero only</div>
+        </div>
+
+        <div class="info-section">
+          <div class="section-title">BANK ACCOUNT DETAILS</div>
+          <div id="nb-bank"></div>
+        </div>
+        <div class="info-section">
+          <div class="section-title">Terms and Conditions:</div>
+          <div id="nb-terms"></div>
+        </div>
+
+        <div class="thanking">Thanking you</div>
+        <div class="bill-footer">
+          <div class="sincerely"><div class="nm" id="nb-signatory"></div>Yours sincerely</div>
+          <div class="signature-block">
+            <div class="stamp-label" id="nb-stamplabel"></div>
+            <div id="nb-stamp"></div>
+            <div id="nb-designation"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="save-bar"><button onclick="saveBill()">Save bill</button></div>
+  </section>
+
+  <!-- ============ VIEW BILL (read-only) ============ -->
+  <section class="view full" id="view-billdetail">
+    <div class="app-bar">
+      <button class="back" onclick="back()">←</button>
+      <h1 id="bd-billno">Bill</h1>
+      <span style="width:22px"></span>
+    </div>
+    <div class="bill-wrap">
+      <div class="bill-card">
+        <div class="bill-header">
+          <div>
+            <div class="company-name" id="bd-company"></div>
+            <div class="company-address" id="bd-address"></div>
+          </div>
+          <div class="logo-box" id="bd-logo"></div>
+        </div>
+
+        <div class="bill-meta">
+          <div class="bill-date-lbl">Date : <span id="bd-date"></span></div>
+          <div class="bill-type-static" id="bd-type"></div>
+        </div>
+
+        <div class="bill-to">
+          <label>TO</label>
+          <div class="to-static" id="bd-toname"></div>
+          <div class="to-static place" id="bd-toplace"></div>
+        </div>
+
+        <div class="items-section">
+          <div class="items-header">
+            <div>S.No</div><div class="col-part">PARTICULARS</div><div>QTY</div><div>RATE</div><div>AMT</div><div></div>
+          </div>
+          <div id="bd-items"></div>
+          <div class="total-bar"><span>TOTAL</span><span id="bd-total">0</span></div>
+          <div class="amount-words" id="bd-words"></div>
+        </div>
+
+        <div class="info-section">
+          <div class="section-title">BANK ACCOUNT DETAILS</div>
+          <div id="bd-bank"></div>
+        </div>
+        <div class="info-section">
+          <div class="section-title">Terms and Conditions:</div>
+          <div id="bd-terms"></div>
+        </div>
+
+        <div class="thanking">Thanking you</div>
+        <div class="bill-footer">
+          <div class="sincerely"><div class="nm" id="bd-signatory"></div>Yours sincerely</div>
+          <div class="signature-block">
+            <div class="stamp-label" id="bd-stamplabel"></div>
+            <div id="bd-stamp"></div>
+            <div id="bd-designation"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bill-actions">
+      <button class="bact-print" onclick="window.print()">🖨 Print</button>
+      <button class="bact-edit" onclick="editBill()">Edit</button>
+      <button class="bact-del" onclick="deleteBill()">✕</button>
+    </div>
+  </section>
+
+  <button class="fab" id="fab" onclick="openNewBill()">＋ <span>New Bill</span></button>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="goto('home')"><span class="icon">⌂</span>Home</button>
+    <button class="nav-btn" data-tab="bills" onclick="goto('bills')"><span class="icon">▤</span>Bills</button>
+    <button class="nav-btn" data-tab="catalog" onclick="goto('catalog')"><span class="icon">▣</span>Catalog</button>
+    <button class="nav-btn" data-tab="settings" onclick="goto('settings')"><span class="icon">⚙</span>Settings</button>
+  </nav>
+</div>
+
+<datalist id="item-suggestions">
+  <option value="Inclined Mattress"><option value="Balance Board"><option value="Woble Board">
+  <option value="Corner Chair"><option value="CP Walker"><option value="Equipment Trolly 2 Tray">
+  <option value="Equipment Trolly SS"><option value="Equipment Trolly 3 Tray"><option value="Foot Stool">
+  <option value="Pedo Cycle"><option value="Static Cycle"><option value="Counting Beads">
+  <option value="Touch & Feeling Roller"><option value="Peg Board"><option value="Pyramid Square">
+  <option value="Pyramid Hexagen"><option value="Pyramid Round"><option value="Trampoline">
+  <option value="Ball Box"><option value="Ball Pool"><option value="Stand-In-Frame DLX">
+  <option value="Corner Seat"><option value="CP Chair"><option value="Prone Crawler">
+  <option value="Wall Ladder"><option value="Armer Exercise"><option value="Dr. Manuals Apparatus">
+  <option value="Foot Placement Ladder"><option value="Wall Ladder Delux"><option value="Finger Ladder">
+  <option value="Gonio Meters"><option value="Kinesiology Tape"><option value="Medicine Ball">
+  <option value="Thera Band"><option value="Crubs & Ramp"><option value="Bolster">
+  <option value="Physio Ball (Gym Ball)"><option value="Shoulder Abduction Ladder"><option value="Staircase Straight">
+  <option value="Hand Dynamometer"><option value="Finger Exercise"><option value="Wrist Exercise Metal">
+  <option value="Finger Exercise Round"><option value="Hand Exercise Table"><option value="Ankle Exercise">
+  <option value="Suspension Therapy Exercise"><option value="Staircase One Side"><option value="Staircase Corner">
+  <option value="Multi Purpose Exercise Chair"><option value="Multi Purpose Exercise Chair with Shoulder Wheel">
+  <option value="Postural Training Mirror"><option value="Parallel Bar Floor Mount"><option value="Parallel Bar With Platform">
+  <option value="Parallel Bar Without Platform"><option value="Parallel Bar With Mirror Stand"><option value="Shoulder Pully Kit">
+  <option value="Wrist Circumductor"><option value="Shoulder Exercise Cum Sup & Pro"><option value="Over Head Pully">
+  <option value="Mariners Wheel Wood"><option value="Shoulder Wheel Powder Coated"><option value="Wrist Exerciser">
+  <option value="Ceps Chair with Two Lever Set"><option value="Traction Table"><option value="Treatment Table">
+  <option value="Rowing Machine Cum Sliding Seat"><option value="Treatment Table with Rack"><option value="Quadriceps Chair">
+  <option value="Quadriceps Chair with Two Lever Set"><option value="Interferential Therapy (IFT)">
+  <option value="Digital Interferential Therapy (Digital IFT)"><option value="Computerized Interferential Therapy">
+  <option value="Combo 4 - Interferential, Russian, MST & TENS (D)"><option value="Ultrasound Therapy">
+  <option value="Digital Ultrasound Therapy"><option value="Electronic Traction"><option value="Digital Electronic Traction">
+  <option value="Combo MST & TENS"><option value="Muscle Stimulator"><option value="Muscle Stimulator (Therapeutic)">
+  <option value="Combo MST & TENS Portable"><option value="Muscle Stimulator (Therapeutic-D) Combo Digital MST & TENS Portable">
+  <option value="Digital Muscle Stimulator (Diagnostic)"><option value="Table TENS (F)"><option value="Digital Pocket TENS (With Timer)">
+  <option value="Shortwave Diathermy 300 W"><option value="Digital Shortwave Diathermy 300 W"><option value="Shortwave Diathermy 500 W">
+  <option value="Laser Therapy"><option value="CPM - Continuous Passive Motion Machine">
+  <option value="Combination Therapy Unit (IFT & UST) A"><option value="Digital Combination Therapy Unit (IFT & UST) D">
+  <option value="Digital Combo IFT, UST, MST, Russian & TENS"><option value="Wax Bath 0.5 Kg (ABS)">
+  <option value="Wax Bath Metal Powder Coated (Direct Heating)"><option value="Wax Bath Stainless Steel (Direct Heating)">
+  <option value="Wax Bath Stainless Steel (In-Direct Heating)"><option value="Wax Bath With Digital Display">
+  <option value="Hydro Collator Stainless Steel"><option value="Pedo Cycle Motorized"><option value="LS Weight Mobi Trainer">
+  <option value="Traction Table Imported"><option value="Tilting Table Manual"><option value="Tilt Table Motorized">
+</datalist>
+
+<script>
+/* ===================== STORAGE ===================== */
+const DEFAULT_SETTINGS = {
+  email:'s.selvan0209@gmail.com',
+  companyName:'Image Medicare Systems',
+  address:'2/413, Maruthu Pandiar Street, Anna Nagar, Madurai - 625 020. Tamilnadu.',
+  mobile:'98424 94441',
+  bankAcc:'354150050800462', bankName:'Tamilnadu Mercantile Bank Ltd', ifsc:'TMBL0000354', branch:'Vandiyur Madurai',
+  tax:'GST 5% Extra', payment:'100% Advanced.', warranty:'One year from Date of delivery',
+  delivery:'2 Weeks on confirm order', transport:'Extra applicable',
+  signatory:'S.Selvam', designation:'Marketing Manager',
+  nextNo:2
+};
+function load(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+let settings = load('ims_settings', null) || DEFAULT_SETTINGS;
+let bills = load('ims_bills', null);
+if (bills === null){
+  bills = [{
+    id:1, no:'IMS-0001', type:'CASH BILL', date:'2026-06-16',
+    toName:'Xjxj', toPlace:'',
+    items:[{name:'Physio Ball (Gym Ball)', qty:1, rate:8979}],
+    total:8979
+  }];
+  save('ims_bills', bills);
+}
+
+/* ===================== NAV ===================== */
+let stack = [];
+let currentView = 'home';
+const TABS = ['home','bills','catalog','settings'];
+
+function goto(view, opts){
+  opts = opts || {};
+  if (!opts.replace) stack.push(currentView);
+  showView(view);
+}
+function back(){
+  const prev = stack.pop() || 'home';
+  showView(prev);
+}
+function showView(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  currentView = view;
+
+  const isTab = TABS.includes(view);
+  document.getElementById('bottom-nav').classList.toggle('hidden', !isTab);
+  document.getElementById('fab').classList.toggle('hidden', view !== 'home' && view !== 'bills');
+  if (isTab) stack = [];
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===view));
+
+  if (view==='home') renderHome();
+  if (view==='bills') renderBillsList();
+  if (view==='catalog') renderCatalog();
+  if (view==='settings') fillSettings();
+}
+
+/* ===================== HELPERS ===================== */
+function initials(name){
+  return (name||'').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3) || 'IMS';
+}
+function inr(n, decimals){
+  return '₹' + Number(n||0).toLocaleString('en-IN', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+}
+function fmtDate(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}-${m}-${y}`;
+}
+function billTotal(b){ return b.items.reduce((s,it)=>s+(it.qty*it.rate||0),0); }
+function numberToWords(n){
+  if (n===0) return 'Zero';
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two=n=>n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');
+  const three=n=>n<100?two(n):ones[Math.floor(n/100)]+' Hundred'+(n%100?' '+two(n%100):'');
+  let r='', c=Math.floor(n/10000000); n%=10000000;
+  let l=Math.floor(n/100000); n%=100000;
+  let t=Math.floor(n/1000); n%=1000;
+  if(c) r+=three(c)+' Crore ';
+  if(l) r+=two(l)+' Lakh ';
+  if(t) r+=two(t)+' Thousand ';
+  if(n) r+=three(n);
+  return r.trim();
+}
+
+/* ===================== HOME ===================== */
+function renderHome(){
+  document.getElementById('home-email').textContent = settings.email;
+  document.getElementById('home-avatar').textContent = initials(settings.companyName);
+
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const thisMonth = bills.filter(b=>b.date.startsWith(ym));
+  const cash = thisMonth.filter(b=>b.type==='CASH BILL');
+  const quotes = thisMonth.filter(b=>b.type==='QUOTATION');
+  const revenue = cash.reduce((s,b)=>s+billTotal(b),0);
+
+  document.getElementById('home-revenue').textContent = inr(revenue, 2);
+  document.getElementById('home-bills-pill').textContent = `📋 ${cash.length} Bills`;
+  document.getElementById('home-quotes-pill').textContent = `📄 ${quotes.length} Quotes`;
+
+  renderBillRows(document.getElementById('home-recent'), bills.slice().reverse().slice(0,3));
+}
+
+function renderBillRows(container, list){
+  if (list.length === 0){
+    container.innerHTML = '<div class="empty">No bills yet.<br>Tap "New Bill" to create your first one.</div>';
+    return;
+  }
+  container.innerHTML = list.map(b=>{
+    const isQuote = b.type==='QUOTATION';
+    return `<div class="bill-row" onclick="openBillDetail(${b.id})">
+      <div class="left">
+        <div class="no">${b.no}</div>
+        <div class="name">${escapeHtml(b.toName||'Untitled')}</div>
+        <div class="date">${fmtDate(b.date)}</div>
+      </div>
+      <div class="right">
+        <span class="badge ${isQuote?'quote':''}">${isQuote?'QUOTE':'CASH'}</span>
+        <span class="amt">${inr(billTotal(b),0)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+/* ===================== BILLS LIST ===================== */
+function renderBillsList(){
+  renderBillRows(document.getElementById('bills-list'), bills.slice().reverse());
+}
+
+/* ===================== CATALOG ===================== */
+const CATALOG_ITEMS = Array.from(document.querySelectorAll('#item-suggestions option')).map(o=>o.value);
+function renderCatalog(){
+  const q = (document.getElementById('cat-search').value||'').toLowerCase();
+  const list = CATALOG_ITEMS.filter(n=>n.toLowerCase().includes(q));
+  const el = document.getElementById('catalog-list');
+  if (list.length===0){ el.innerHTML = '<div class="empty">No items match.</div>'; return; }
+  el.innerHTML = list.map(n=>`<div class="cat-item"><span>${escapeHtml(n)}</span><button onclick="catalogAdd('${n.replace(/'/g,"\\'")}')">＋</button></div>`).join('');
+}
+function catalogAdd(name){
+  pendingItem = name;
+  openNewBill();
+}
+
+/* ===================== BILL FORM (new / edit) ===================== */
+let nbItems = [];
+let nbId = null; // null = new bill, otherwise id of bill being edited
+let pendingItem = null;
+
+function openNewBill(){
+  nbId = null;
+  document.getElementById('newbill-title').textContent = 'New Bill';
+  document.getElementById('nb-type').value = 'CASH BILL';
+  document.getElementById('nb-toname').value = '';
+  document.getElementById('nb-toplace').value = '';
+  const today = new Date();
+  document.getElementById('nb-date').textContent = fmtDate(`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`);
+
+  nbItems = [];
+  if (pendingItem){ nbItems.push({name:pendingItem, qty:1, rate:0}); pendingItem=null; }
+  else { nbItems.push({name:'', qty:1, rate:0}); }
+
+  fillLetterhead('nb');
+  renderNbItems();
+  goto('newbill');
+}
+
+function editBill(){
+  const b = bills.find(x=>x.id===currentBillId);
+  if (!b) return;
+  nbId = b.id;
+  document.getElementById('newbill-title').textContent = 'Edit ' + b.no;
+  document.getElementById('nb-type').value = b.type;
+  document.getElementById('nb-toname').value = b.toName;
+  document.getElementById('nb-toplace').value = b.toPlace;
+  document.getElementById('nb-date').textContent = fmtDate(b.date);
+  nbItems = b.items.map(it=>({...it}));
+  fillLetterhead('nb');
+  renderNbItems();
+  goto('newbill');
+}
+
+function fillLetterhead(prefix){
+  document.getElementById(prefix+'-company').textContent = settings.companyName.toUpperCase();
+  document.getElementById(prefix+'-address').innerHTML = escapeHtml(settings.address).replace(/, /g,',<br>') + `<br>Mobile : ${escapeHtml(settings.mobile)}`;
+  const words = settings.companyName.split(/\s+/);
+  document.getElementById(prefix+'-logo').innerHTML = words.slice(0,2).map(w=>`<span>${escapeHtml(w.toUpperCase())}</span>`).join('') || '<span>IMS</span>';
+
+  document.getElementById(prefix+'-bank').innerHTML = `
+    <div class="info-row"><span class="lbl">Account No.</span><span class="val">: ${escapeHtml(settings.bankAcc)}</span></div>
+    <div class="info-row"><span class="lbl">Name of Bank</span><span class="val">: ${escapeHtml(settings.bankName)}</span></div>
+    <div class="info-row"><span class="lbl">IFSC Code</span><span class="val">: ${escapeHtml(settings.ifsc)}</span></div>
+    <div class="info-row"><span class="lbl"></span><span class="val">${escapeHtml(settings.branch)}</span></div>`;
+
+  document.getElementById(prefix+'-terms').innerHTML = `
+    <div class="info-row"><span class="lbl">Tax</span><span class="val">: ${escapeHtml(settings.tax)}</span></div>
+    <div class="info-row"><span class="lbl">Payment</span><span class="val">: ${escapeHtml(settings.payment)}</span></div>
+    <div class="info-row"><span class="lbl">Warranty</span><span class="val">: ${escapeHtml(settings.warranty)}</span></div>
+    <div class="info-row"><span class="lbl">Period of Delivery</span><span class="val">: ${escapeHtml(settings.delivery)}</span></div>
+    <div class="info-row"><span class="lbl">Transport cost</span><span class="val">: ${escapeHtml(settings.transport)}</span></div>`;
+
+  document.getElementById(prefix+'-signatory').textContent = settings.signatory;
+  document.getElementById(prefix+'-designation').textContent = settings.designation;
+  document.getElementById(prefix+'-stamplabel').textContent = settings.companyName;
+  document.getElementById(prefix+'-stamp').innerHTML = stampSvg();
+}
+
+function stampSvg(){
+  const name = settings.companyName.toUpperCase();
+  const words = settings.companyName.split(/\s+/);
+  const l1 = words[0]||'', l2 = words[1]||'', l3 = words.slice(2).join(' ')||'';
+  return `<svg width="90" height="90" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+    <defs><path id="top-arc-${Math.random().toString(36).slice(2)}" d="M 55,55 m -45,0 a 45,45 0 1,1 90,0" /></defs>
+    <circle cx="55" cy="55" r="50" fill="none" stroke="#1a4a7a" stroke-width="3.5"/>
+    <circle cx="55" cy="55" r="43" fill="none" stroke="#1a4a7a" stroke-width="1"/>
+    <line x1="13" y1="55" x2="20" y2="55" stroke="#1a4a7a" stroke-width="1.2"/>
+    <line x1="90" y1="55" x2="97" y2="55" stroke="#1a4a7a" stroke-width="1.2"/>
+    <text x="55" y="38" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" font-weight="700" fill="#1a4a7a">${escapeHtml(l1)}</text>
+    <text x="55" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" font-weight="700" fill="#1a4a7a">${escapeHtml(l2)}</text>
+    <text x="55" y="58" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" font-weight="700" fill="#1a4a7a">${escapeHtml(l3)}</text>
+  </svg>`;
+}
+
+function renderNbItems(){
+  const c = document.getElementById('nb-items');
+  c.innerHTML = nbItems.map((it,i)=>`
+    <div class="item-row">
+      <div class="sno">${i+1}</div>
+      <input type="text" value="${escapeHtml(it.name)}" placeholder="Item name" list="item-suggestions"
+        oninput="nbItems[${i}].name=this.value" onfocus="expandParticulars(this)" onblur="collapseParticulars()">
+      <input type="number" min="1" value="${it.qty}" inputmode="numeric"
+        oninput="nbItems[${i}].qty=parseFloat(this.value)||0; nbRecalc()">
+      <input type="number" min="0" value="${it.rate||''}" placeholder="0" inputmode="decimal"
+        oninput="nbItems[${i}].rate=parseFloat(this.value)||0; nbRecalc()">
+      <div class="row-amt">${it.qty&&it.rate?(it.qty*it.rate).toLocaleString('en-IN'):''}</div>
+      <button class="del-btn" onclick="nbDeleteRow(${i})">✕</button>
+    </div>`).join('');
+  nbRecalc();
+}
+function nbAddRow(){ nbItems.push({name:'',qty:1,rate:0}); renderNbItems();
+  setTimeout(()=>{ const rows=document.querySelectorAll('#nb-items .item-row'); rows[rows.length-1]?.scrollIntoView({behavior:'smooth',block:'nearest'}); },50);
+}
+function nbDeleteRow(i){ nbItems.splice(i,1); renderNbItems(); }
+function nbRecalc(){
+  let total=0;
+  nbItems.forEach(it=>total+=(it.qty*it.rate||0));
+  document.getElementById('nb-total').textContent = total.toLocaleString('en-IN');
+  document.getElementById('nb-words').textContent = total>0 ? numberToWords(total)+' only' : 'Zero only';
+}
+function clearItems(){
+  if (confirm('Clear all items?')){ nbItems=[{name:'',qty:1,rate:0}]; renderNbItems(); }
+}
+
+/* ── expand/collapse particulars on mobile ── */
+let activeInput = null;
+function expandParticulars(input){
+  activeInput = input;
+  input.classList.add('particulars-expanded');
+  ensureOverlay();
+  document.getElementById('expand-overlay-bg').classList.add('active');
+  document.getElementById('done-btn').classList.add('active');
+}
+function collapseParticulars(){
+  if (activeInput){ const inp=activeInput; activeInput=null; inp.classList.remove('particulars-expanded'); inp.blur(); }
+  const ov=document.getElementById('expand-overlay-bg'), db=document.getElementById('done-btn');
+  if (ov) ov.classList.remove('active');
+  if (db) db.classList.remove('active');
+}
+function ensureOverlay(){
+  if (!document.getElementById('expand-overlay-bg')){
+    const ov=document.createElement('div'); ov.className='expand-overlay-bg'; ov.id='expand-overlay-bg'; ov.onclick=collapseParticulars;
+    const db=document.createElement('button'); db.className='done-btn'; db.id='done-btn'; db.textContent='✓ Done'; db.onclick=collapseParticulars;
+    document.body.appendChild(ov); document.body.appendChild(db);
+  }
+}
+
+/* ===================== SAVE BILL ===================== */
+function saveBill(){
+  const validItems = nbItems.filter(it=>it.name.trim()!=='' && it.qty>0);
+  if (validItems.length===0){ alert('Add at least one item with a name and quantity.'); return; }
+
+  if (nbId){
+    const b = bills.find(x=>x.id===nbId);
+    b.type = document.getElementById('nb-type').value;
+    b.toName = document.getElementById('nb-toname').value.trim();
+    b.toPlace = document.getElementById('nb-toplace').value.trim();
+    b.items = validItems;
+    b.total = billTotal(b);
+  } else {
+    const newBill = {
+      id: Date.now(),
+      no: initials(settings.companyName) + '-' + String(settings.nextNo).padStart(4,'0'),
+      type: document.getElementById('nb-type').value,
+      date: (()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;})(),
+      toName: document.getElementById('nb-toname').value.trim(),
+      toPlace: document.getElementById('nb-toplace').value.trim(),
+      items: validItems
+    };
+    newBill.total = billTotal(newBill);
+    bills.push(newBill);
+    settings.nextNo += 1;
+    save('ims_settings', settings);
+    currentBillId = newBill.id;
+  }
+  if (nbId) currentBillId = nbId;
+  save('ims_bills', bills);
+  openBillDetail(currentBillId, true);
+}
+
+/* ===================== BILL DETAIL ===================== */
+let currentBillId = null;
+function openBillDetail(id, replace){
+  currentBillId = id;
+  const b = bills.find(x=>x.id===id);
+  if (!b) return;
+
+  document.getElementById('bd-billno').textContent = b.no;
+  fillLetterhead('bd');
+  document.getElementById('bd-date').textContent = fmtDate(b.date);
+  document.getElementById('bd-type').textContent = b.type;
+  document.getElementById('bd-toname').textContent = b.toName || '—';
+  document.getElementById('bd-toplace').textContent = b.toPlace || '';
+
+  document.getElementById('bd-items').innerHTML = b.items.map((it,i)=>`
+    <div class="item-row ro">
+      <div class="sno">${i+1}</div>
+      <div class="pname">${escapeHtml(it.name)}</div>
+      <div class="num">${it.qty}</div>
+      <div class="num">${it.rate?Number(it.rate).toLocaleString('en-IN'):'0'}</div>
+      <div class="row-amt">${(it.qty*it.rate).toLocaleString('en-IN')}</div>
+      <div></div>
+    </div>`).join('');
+
+  const total = billTotal(b);
+  document.getElementById('bd-total').textContent = total.toLocaleString('en-IN');
+  document.getElementById('bd-words').textContent = total>0 ? numberToWords(total)+' only' : 'Zero only';
+
+  goto('billdetail', {replace: !!replace});
+}
+function deleteBill(){
+  if (!confirm('Delete this bill? This cannot be undone.')) return;
+  bills = bills.filter(b=>b.id!==currentBillId);
+  save('ims_bills', bills);
+  back();
+}
+
+/* ===================== SETTINGS ===================== */
+function fillSettings(){
+  document.getElementById('set-email').value = settings.email;
+  document.getElementById('set-company').value = settings.companyName;
+  document.getElementById('set-address').value = settings.address;
+  document.getElementById('set-mobile').value = settings.mobile;
+  document.getElementById('set-bankacc').value = settings.bankAcc;
+  document.getElementById('set-bankname').value = settings.bankName;
+  document.getElementById('set-ifsc').value = settings.ifsc;
+  document.getElementById('set-branch').value = settings.branch;
+  document.getElementById('set-tax').value = settings.tax;
+  document.getElementById('set-payment').value = settings.payment;
+  document.getElementById('set-warranty').value = settings.warranty;
+  document.getElementById('set-delivery').value = settings.delivery;
+  document.getElementById('set-transport').value = settings.transport;
+  document.getElementById('set-signatory').value = settings.signatory;
+  document.getElementById('set-designation').value = settings.designation;
+}
+function saveSettings(){
+  settings = {
+    ...settings,
+    email: document.getElementById('set-email').value.trim() || DEFAULT_SETTINGS.email,
+    companyName: document.getElementById('set-company').value.trim() || DEFAULT_SETTINGS.companyName,
+    address: document.getElementById('set-address').value.trim(),
+    mobile: document.getElementById('set-mobile').value.trim(),
+    bankAcc: document.getElementById('set-bankacc').value.trim(),
+    bankName: document.getElementById('set-bankname').value.trim(),
+    ifsc: document.getElementById('set-ifsc').value.trim(),
+    branch: document.getElementById('set-branch').value.trim(),
+    tax: document.getElementById('set-tax').value.trim(),
+    payment: document.getElementById('set-payment').value.trim(),
+    warranty: document.getElementById('set-warranty').value.trim(),
+    delivery: document.getElementById('set-delivery').value.trim(),
+    transport: document.getElementById('set-transport').value.trim(),
+    signatory: document.getElementById('set-signatory').value.trim(),
+    designation: document.getElementById('set-designation').value.trim(),
+  };
+  save('ims_settings', settings);
+  goto('home');
+}
+function clearAllBills(){
+  if (!confirm('Delete ALL saved bills? This cannot be undone.')) return;
+  bills = [];
+  settings.nextNo = 1;
+  save('ims_bills', bills);
+  save('ims_settings', settings);
+  renderHome();
+  alert('All bills cleared.');
+}
+
+/* ===================== INIT ===================== */
+renderHome();
+</script>
+</body>
+</html>
